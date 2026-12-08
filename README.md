@@ -6,6 +6,8 @@
 
 不做模型，不做 IDE。让 Agent 在自己那台机器上把「读代码、改代码、证明改对了」干完。
 
+<sub>**当前状态**：公开的是方法与实证记录（两块产物的图、验证脚本、口径文档）；工具本体——网关、工具总线、记忆模块——尚未发布，代码后续陆续发布，不预告时间。所以这里不是下载站，别找安装包。</sub>
+
 </div>
 
 ---
@@ -79,6 +81,8 @@
 
 **Mingjian AOS** is an Agent OS for code intelligence — tool bus, permissions, tasks, long-term memory, personal gateway. No model of our own, no IDE.
 
+*Status: what is public today is method and evidence — graphs, verification scripts and caliber documents. The tooling itself (gateway, tool bus, memory module) is not released yet; code will follow, without dates promised. This is not a download page.*
+
 - **M1 memory retrieval** — turns stored verbatim, retrieval only addresses which turn; the original text comes back only on explicit request.
 - **M2 redacted summarization** — two-layer redaction on outbound content; summaries written once, read from cache on the retrieval path; code is exempt.
 - **M3 code understanding** — one index, four uses: **code search** (locate by identifier, keyword, path or snippet; full-text index and vector recall combined — not a natural-language Q&A over code), **call graphs** (multi-source fusion with upstream/downstream BFS, dynamic dispatch labelled by edge), **architecture and data flow** (module partition, dependency graph, critical paths, cross-module reads and writes), and **scanning** (find the rest of the same defect class; check cross-language boundaries such as ctypes, pybind11 and protoc output).
@@ -99,4 +103,4 @@ Rules we keep: a number without its denominator is not a result; known limits be
 
 ---
 
-<sub>已发布：<code>acd-callgraph</code> v4.0 · <code>dsh-callgraph</code> v1.0（含 Release 图包）｜下一份：记忆模块（M1–M2）技术报告</sub>
+<sub>已发布：<code>acd-callgraph</code> v4.0 · <code>dsh-callgraph</code> v1.0（含 Release 图包）｜下一份：记忆模块（M1–M2）技术报告（文档先行，代码随后）</sub>
