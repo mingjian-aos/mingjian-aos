@@ -12,6 +12,18 @@
 
 ---
 
+### 三个仓分别是什么
+
+这一页本身也占一个仓（GitHub 的 profile README 机制），加上两块公开产物，一共三个：
+
+| 仓 | 是什么 | 里面有什么 |
+|:--|:--|:--|
+| `mingjian-aos` | 这一页的承载仓 | 定位、六个模块、网关、开放边界；只有一份 README，没有代码 |
+| `acd-callgraph` | M3 调用图引擎的 **C / C++** 落地 | 函数级图数据、查看器切片、验证脚本、口径文档、Release 图包 |
+| `dsh-callgraph` | 同一引擎的 **TypeScript** 落地 | 同上；另附自洽判据与抽检留痕 |
+
+**AOS 本体的代码不在这三个仓里。** 公开的是它的证据面——图、脚本、判据、口径；网关、工具总线、记忆模块的代码尚未发布。这样分是为了让每个数字都能回落到一个具体的仓和一次具体的提交，而不是让这一页充当产品页。
+
 ### 六个模块
 
 内部分 M1–M6。**M3 里的调用图引擎（ACD）是其中最先公开的一块**，不是全部。
@@ -96,6 +108,8 @@
 **ACD** is the call-graph engine inside M3, the first module we published, not the whole of it: each source vouches for its edges, then they are fused. The same method has landed twice — C/C++ and TypeScript — each in its own repository with its own graph, viewer, verification scripts and caliber documents. Where a language has no disassembly layer, calls that carry no call statement (declarative registration above all) can only be recovered by human adjudication; that is a structural blind spot, not an oversight.
 
 Rules we keep: a number without its denominator is not a result; known limits before strengths; false-positive filters and unresolved edges are published too; something we cannot compute is reported as such, never as a zero; corrections are versioned, never silently overwritten.
+
+**Three repositories, three jobs**: `mingjian-aos` carries this page (a GitHub profile README — no code); `acd-callgraph` and `dsh-callgraph` carry the two landings of the same engine (C/C++ and TypeScript), each with its graph, viewer slices, verification scripts, caliber documents and a release bundle. The AOS code itself is in none of them: what is public is the evidence surface, not the product.
 
 ### Contact
 
