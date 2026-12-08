@@ -37,14 +37,15 @@
 **M6 观测与自检**
 指标、告警、图健康、任务队列，以及整条工具链路的自检——工具说自己 OK，也要能被证伪。
 
-### 写操作的契约
+### 一条链：图 → 审核 → 落盘 → 验收
 
-Agent 能改代码，前提是先约束它怎么改。这一层是 AOS 的，不属于任何单个模块：
+这些不是并列的功能清单，而是一条接得上的链，每一环都能失败、也能复算：
 
-- **写类动作不直连磁盘**：先提交 → 审核 → 才提交或驳回；被驳回的改动不会留下半成品。
-- **覆盖前先判目标**：受保护的生产数据一律拦下，给出备份 / 隔离目录等替代动作。
-- **落盘是原子的**：写前备份、写后校验；跨文件改动带 journal，进程中途死掉能恢复或回退。
-- **修复以 diff 为单位**：逐条确认、可回滚，迭代有次数硬上限，防死循环。
+1. **图**——先知道谁调谁：多源合流出调用图，每条边带来源标注。
+2. **影响面**——改之前算清波及：到端点的正向链、反向调用者、跨仓传播、该跑哪些测试。
+3. **审核**——生成过程中截停，真编译器判定，红的不进下一步。
+4. **落盘**——写类动作不直连磁盘：提交 → 审核 → 提交或驳回；覆盖前判受保护目标；原子写 + 备份，跨文件带 journal，进程中途死掉能恢复或回退；修复以 diff 为单位，可回滚，迭代有硬上限。
+5. **验收**——交付前按固定卡点做确定性判定，不交给模型自评：断言里「自述值」逐字段对「实测值」，没带复现命令的断言不认；没先看到红的用例不算修好；再叠回归套件、输出漂移是否落在预期面内、性能 delta、分母重算并绑到当前图。
 
 ### 其中一块：ACD 引擎
 
@@ -71,14 +72,14 @@ Agent 能改代码，前提是先约束它怎么改。这一层是 AOS 的，不
 
 - **M1 memory retrieval** — turns stored verbatim, retrieval only addresses which turn; the original text comes back only on explicit request.
 - **M2 redacted summarization** — two-layer redaction on outbound content; summaries written once, read from cache on the retrieval path; code is exempt.
-- **M3 code understanding** — one index, four uses: **code search** (locate by identifier, keyword, path or snippet; full-text index and vector recall combined — not a natural-language Q&A over code), **call graphs** (multi-source fusion with upstream/downstream BFS, dynamic dispatch labelled by edge), **architecture and data flow** (module partition, dependency graph, critical paths, cross-module reads and writes of a variable), and **scanning** (find the rest of the same defect class; check cross-language boundaries such as ctypes, pybind11 and protoc output).
-- **M4 audit & repair** — the gate is a real compiler, not model self-review: code is intercepted mid-stream, and the block is compiled the moment it is complete (GCC for C/C++), with syntax and static rules for the rest; a missing toolchain marks the check as skipped, never as passed. Fixes land as diffs, never as overwrites, and after a fix the whole repo is scanned for siblings.
+- **M3 code understanding** — one index, four uses: **code search** (locate by identifier, keyword, path or snippet; full-text index and vector recall combined — not a natural-language Q&A over code), **call graphs** (multi-source fusion with upstream/downstream BFS, dynamic dispatch labelled by edge), **architecture and data flow** (module partition, dependency graph, critical paths, cross-module reads and writes), and **scanning** (find the rest of the same defect class; check cross-language boundaries such as ctypes, pybind11 and protoc output).
+- **M4 audit & repair** — the gate is a real compiler, not model self-review: code is intercepted mid-stream and compiled the moment a block is complete (GCC for C/C++), with syntax and static rules for the rest; a missing toolchain marks the check as skipped, never as passed. Fixes land as diffs, never as overwrites.
 - **M5 impact analysis** — forward chain to endpoints and reverse callers, cross-repo propagation, which tests to run; ambiguous symbols are listed, never guessed; an unavailable endpoint surface is reported as unavailable, not as zero.
 - **M6 observability** — metrics, alerts, graph health, task queue, and self-checks of the whole tool pipeline.
 
-**The write contract** is what makes an agent allowed to touch code: write-class actions never hit the disk directly (submit → review → commit or reject), protected data targets are blocked before overwriting, writes are atomic with backup and a journal that survives a mid-flight crash, and repairs land as confirmable, revertible diffs with a hard iteration cap.
+**One chain, not a list of features** — graph → impact → audit → write → acceptance, every link able to fail and to be recomputed: know who calls whom; compute the blast radius before editing; intercept code mid-generation and let a real compiler judge it; never let write-class actions reach the disk without review, atomic writes, a backup and a journal; and before delivery run deterministic acceptance checkpoints instead of asking a model to grade itself — asserted values are compared field by field against measured ones, an assertion without a reproduction command is not accepted, a bug never seen red does not count as fixed, and regression suites, output drift, performance deltas and denominators are all checked and bound to the current graph.
 
-**ACD** is the call-graph engine inside M3, the first module we published, not the whole of it: each source vouches for its edges, then they are fused — static parsing with macro expansion, runtime instrumentation, disassembly, registry analysis, whichever exist for that language. The same method has landed twice, each in its own repository with its own graph, viewer, verification scripts and caliber documents.
+**ACD** is the call-graph engine inside M3, the first module we published, not the whole of it: each source vouches for its edges, then they are fused. The same method has landed twice — C/C++ and TypeScript — each in its own repository with its own graph, viewer, verification scripts and caliber documents. Where a language has no disassembly layer, calls that carry no call statement (declarative registration above all) can only be recovered by human adjudication; that is a structural blind spot, not an oversight.
 
 Rules we keep: a number without its denominator is not a result; known limits before strengths; false-positive filters and unresolved edges are published too; something we cannot compute is reported as such, never as a zero; corrections are versioned, never silently overwritten.
 
