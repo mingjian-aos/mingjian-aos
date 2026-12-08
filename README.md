@@ -6,7 +6,7 @@
 
 不做模型，不做 IDE。让 Agent 在自己那台机器上把「读代码、改代码、证明改对了」干完。
 
-<sub>**当前状态**：公开的是方法与实证记录（两块产物的图、验证脚本、口径文档）；工具本体——网关、工具总线、记忆模块——尚未发布，代码后续陆续发布，不预告时间。所以这里不是下载站，别找安装包。</sub>
+<sub>**当前状态**：公开的是方法与实证记录（两块产物的图、验证脚本、口径文档）；工具本体——网关、工具总线、记忆模块——尚未发布，代码后续陆续发布，不预告时间。所以这里不是下载站，别找安装包。<br>**想要评估或试用**：开 issue 说明用途与场景，能给的会给，不能给的直说。工具本体不对外分发。</sub>
 
 </div>
 
@@ -81,7 +81,7 @@
 
 **Mingjian AOS** is an Agent OS for code intelligence — tool bus, permissions, tasks, long-term memory, personal gateway. No model of our own, no IDE.
 
-*Status: what is public today is method and evidence — graphs, verification scripts and caliber documents. The tooling itself (gateway, tool bus, memory module) is not released yet; code will follow, without dates promised. This is not a download page.*
+*Status: what is public today is method and evidence — graphs, verification scripts and caliber documents. The tooling itself (gateway, tool bus, memory module) is not released yet; code will follow, without dates promised. This is not a download page. If you want to evaluate it, open an issue describing the use case — what can be shared will be shared, what cannot will be said plainly. The tooling is not distributed.*
 
 - **M1 memory retrieval** — turns stored verbatim, retrieval only addresses which turn; the original text comes back only on explicit request.
 - **M2 redacted summarization** — two-layer redaction on outbound content; summaries written once, read from cache on the retrieval path; code is exempt.
