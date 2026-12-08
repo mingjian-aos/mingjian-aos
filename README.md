@@ -14,14 +14,28 @@
 
 内部分 M1–M6。**M3 里的调用图引擎（ACD）是其中最先公开的一块**，不是全部。
 
-| 模块 | 干什么 |
-|:--|:--|
-| **M1 记忆检索** | 对话级永久记忆：原文入库、索引寻址、原样交付；检索只负责找到是哪一轮，要原话时显式授权 |
-| **M2 脱敏摘要** | 出站内容双层脱敏（策略接口 + 正则兜底），摘要写入时生成、检索读预缓存 |
-| **M3 代码理解** | 索引、调用图、架构与数据流、模式与生命周期扫描 |
-| **M4 审核与修复** | 编译 + 静态规则 + 安全扫描的审核门；修复不覆盖源码，走 diff 确认 |
-| **M5 变更影响** | 语义级影响评估、应跑测试选择、跨仓影响传播、重复修复告警 |
-| **M6 观测与自检** | 指标、告警、图健康、任务队列，以及整条工具链路的自检 |
+**M1 记忆检索**
+对话级永久记忆：原文入库、索引寻址、原样交付；检索只负责找到是哪一轮，要原话时显式授权、一字不减。注入侧有硬预算，宁少勿撑。
+
+**M2 脱敏摘要**
+出站内容双层脱敏（策略接口 + 正则兜底）；摘要写入时生成、检索读预缓存，不占检索路径；代码内容跳过，避免破坏语义。
+
+**M3 代码理解**
+四条能力，共用一份索引：
+
+- **代码检索**——按标识符、关键字、文件路径、代码片段定位；全文索引与向量召回两路并查，返回函数、文件、位置与相关度。不做自然语言问答式检索。
+- **调用图**——多源合流出函数级图，支持上下游 BFS 查询；动态派发（回调、注册表）的可见度按边标注，测不出的明说测不出。
+- **架构与数据流**——自动划分模块、构建依赖图、标关键路径，并给出**跨模块数据流**：哪个变量被谁读、被谁写、是否跨模块。
+- **扫描**——按已知缺陷模式全库扫查（修好一处，找剩下几处）；跨语言边界（ctypes / pybind11 / protoc 生成代码）的影响核对。
+
+**M4 审核与修复**
+编译 + 静态规则 + 安全扫描的审核门；修复不覆盖源码，出 diff 逐条确认；修完再扫全库同类。
+
+**M5 影响分析**
+改之前先看会影响谁：正向调用链（到端点）+ 反向调用者（谁在用我）、跨仓库的头文件与依赖传播、应当跑哪些测试（含全量兜底组）。同名多定义不猜，列成歧义清单；端点面无法评估时返回「不可用」而不是 0。
+
+**M6 观测与自检**
+指标、告警、图健康、任务队列，以及整条工具链路的自检——工具说自己 OK，也要能被证伪。
 
 ### 写操作的契约
 
@@ -48,19 +62,25 @@ Agent 能改代码，前提是先约束它怎么改。这一层是 AOS 的，不
 - **没有分母的数字不算结果。**
 - **已知边界写在长处前面。**
 - **假阳性过滤与未解析边也公开。**
+- **算不出来就说算不出来**，不留 0 冒充空集。
 - **修正按版本走，不静默覆盖。**
 
 ### In English
 
 **Mingjian AOS** is an Agent OS for code intelligence — tool bus, permissions, tasks, long-term memory, personal gateway. No model of our own, no IDE.
 
-Six internal modules: **M1 memory retrieval** (turns stored verbatim, retrieval only addresses which turn), **M2 redacted summarization** (two-layer redaction, summaries written once and read from cache), **M3 code understanding** (index, call graphs, architecture and data flow), **M4 audit & repair** (compile + static rules + security scan as a gate; fixes never overwrite source, they land as diffs), **M5 change impact** (semantic impact, test selection, cross-repo propagation), **M6 observability** (metrics, alerts, graph health, pipeline self-checks).
+- **M1 memory retrieval** — turns stored verbatim, retrieval only addresses which turn; the original text comes back only on explicit request.
+- **M2 redacted summarization** — two-layer redaction on outbound content; summaries written once, read from cache on the retrieval path; code is exempt.
+- **M3 code understanding** — one index, four uses: **code search** (locate by identifier, keyword, path or snippet; full-text index and vector recall combined — not a natural-language Q&A over code), **call graphs** (multi-source fusion with upstream/downstream BFS, dynamic dispatch labelled by edge), **architecture and data flow** (module partition, dependency graph, critical paths, cross-module reads and writes of a variable), and **scanning** (find the rest of the same defect class; check cross-language boundaries such as ctypes, pybind11 and protoc output).
+- **M4 audit & repair** — compile + static rules + security scan as a gate; fixes land as diffs, never as overwrites; after a fix, scan the whole repo for siblings.
+- **M5 impact analysis** — forward chain to endpoints and reverse callers, cross-repo propagation, which tests to run; ambiguous symbols are listed, never guessed; an unavailable endpoint surface is reported as unavailable, not as zero.
+- **M6 observability** — metrics, alerts, graph health, task queue, and self-checks of the whole tool pipeline.
 
 **The write contract** is what makes an agent allowed to touch code: write-class actions never hit the disk directly (submit → review → commit or reject), protected data targets are blocked before overwriting, writes are atomic with backup and a journal that survives a mid-flight crash, and repairs land as confirmable, revertible diffs with a hard iteration cap.
 
-**ACD** — the call-graph engine inside M3 — is the first module we published, not the whole of it. The method is generic: each source vouches for its edges, then they are fused — static parsing with macro expansion, runtime instrumentation, disassembly, registry analysis, whichever exist for that language. The same method has landed twice, each in its own repository with its own graph, viewer, verification scripts and caliber documents.
+**ACD** is the call-graph engine inside M3, the first module we published, not the whole of it: each source vouches for its edges, then they are fused — static parsing with macro expansion, runtime instrumentation, disassembly, registry analysis, whichever exist for that language. The same method has landed twice, each in its own repository with its own graph, viewer, verification scripts and caliber documents.
 
-Rules we keep: a number without its denominator is not a result; known limits before strengths; false-positive filters and unresolved edges are published too; corrections are versioned, never silently overwritten.
+Rules we keep: a number without its denominator is not a result; known limits before strengths; false-positive filters and unresolved edges are published too; something we cannot compute is reported as such, never as a zero; corrections are versioned, never silently overwritten.
 
 ### Contact
 
