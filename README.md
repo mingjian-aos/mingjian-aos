@@ -37,6 +37,15 @@
 **M6 观测与自检**
 指标、告警、图健康、任务队列，以及整条工具链路的自检——工具说自己 OK，也要能被证伪。
 
+### 网关：两个入口，一套容错
+
+个人网关把「一次请求」变成「一次受控执行」。它不做模型，只做路由与护栏：
+
+- **两个入口**——日常聊天一条、生产 Agent 一条；同一套 OpenAI 兼容协议，各自有自己的模型选择与审核策略，端侧换模型不用改调用方。
+- **多提供商可切换**——缺凭据或某家失败就换下一家，不让一次 5xx 打断整轮任务。
+- **记忆注入有闸门**——注入带 token 预算、相关性闸门与硬超时；记忆侧自己出故障时熔断，不拖垮主回复。
+- **工具调用容错**——不同模型吐出来的 tool_call 与报错格式先归一，缺字段兜底而不是抛错；同一工具反复调用、结果一模一样时**先告警再熔断**。判据只看结果哈希、不看参数：参数每轮都在变，看参数永远拦不住。告警直接注入到结果顶部，不当日志写完就算。
+- **缓存**——同一请求命中即复用（严格键 + 相似阈值 + 有效期），重复写入跳过。
 ### 一条链：图 → 审核 → 落盘 → 验收
 
 这些不是并列的功能清单，而是一条接得上的链，每一环都能失败、也能复算：
@@ -77,6 +86,7 @@
 - **M5 impact analysis** — forward chain to endpoints and reverse callers, cross-repo propagation, which tests to run; ambiguous symbols are listed, never guessed; an unavailable endpoint surface is reported as unavailable, not as zero.
 - **M6 observability** — metrics, alerts, graph health, task queue, and self-checks of the whole tool pipeline.
 
+**The personal gateway** turns a request into a controlled execution. No model of its own — routing and guardrails only: two entrances (daily chat and production agent) over one OpenAI-compatible protocol, each with its own model choice and audit policy; provider failover when a key is missing or a backend fails; memory injection behind a budget, a relevance gate and a hard timeout, with a breaker so a memory-side failure cannot take the reply down; tool-call normalisation across providers (missing fields are filled instead of thrown), and an idle-loop breaker that watches result hashes rather than arguments — arguments churn every round, so argument-based checks never fire — warning first, then refusing, with the warning injected into the result itself rather than buried in a log; and answer caching keyed strictly with a similarity threshold and an expiry.
 **One chain, not a list of features** — graph → impact → audit → write → acceptance, every link able to fail and to be recomputed: know who calls whom; compute the blast radius before editing; intercept code mid-generation and let a real compiler judge it; never let write-class actions reach the disk without review, atomic writes, a backup and a journal; and before delivery run deterministic acceptance checkpoints instead of asking a model to grade itself — asserted values are compared field by field against measured ones, an assertion without a reproduction command is not accepted, a bug never seen red does not count as fixed, and regression suites, output drift, performance deltas and denominators are all checked and bound to the current graph.
 
 **ACD** is the call-graph engine inside M3, the first module we published, not the whole of it: each source vouches for its edges, then they are fused. The same method has landed twice — C/C++ and TypeScript — each in its own repository with its own graph, viewer, verification scripts and caliber documents. Where a language has no disassembly layer, calls that carry no call statement (declarative registration above all) can only be recovered by human adjudication; that is a structural blind spot, not an oversight.
