@@ -29,7 +29,7 @@
 - **扫描**——按已知缺陷模式全库扫查（修好一处，找剩下几处）；跨语言边界（ctypes / pybind11 / protoc 生成代码）的影响核对。
 
 **M4 审核与修复**
-编译 + 静态规则 + 安全扫描的审核门；修复不覆盖源码，出 diff 逐条确认；修完再扫全库同类。
+审核不是模型自评。代码还在生成时就被流式截停：攒成一块立刻送审，能真编译的语言直接跑编译器（C/C++ 走 GCC），其余走各自的语法与静态规则；工具链缺失的检查项标「跳过」，不冒充当通过。红了当场拦住，不让坏代码进下一步；修复不覆盖源码，出 diff 逐条确认；修完再扫全库同类。
 
 **M5 影响分析**
 改之前先看会影响谁：正向调用链（到端点）+ 反向调用者（谁在用我）、跨仓库的头文件与依赖传播、应当跑哪些测试（含全量兜底组）。同名多定义不猜，列成歧义清单；端点面无法评估时返回「不可用」而不是 0。
@@ -72,7 +72,7 @@ Agent 能改代码，前提是先约束它怎么改。这一层是 AOS 的，不
 - **M1 memory retrieval** — turns stored verbatim, retrieval only addresses which turn; the original text comes back only on explicit request.
 - **M2 redacted summarization** — two-layer redaction on outbound content; summaries written once, read from cache on the retrieval path; code is exempt.
 - **M3 code understanding** — one index, four uses: **code search** (locate by identifier, keyword, path or snippet; full-text index and vector recall combined — not a natural-language Q&A over code), **call graphs** (multi-source fusion with upstream/downstream BFS, dynamic dispatch labelled by edge), **architecture and data flow** (module partition, dependency graph, critical paths, cross-module reads and writes of a variable), and **scanning** (find the rest of the same defect class; check cross-language boundaries such as ctypes, pybind11 and protoc output).
-- **M4 audit & repair** — compile + static rules + security scan as a gate; fixes land as diffs, never as overwrites; after a fix, scan the whole repo for siblings.
+- **M4 audit & repair** — the gate is a real compiler, not model self-review: code is intercepted mid-stream, and the block is compiled the moment it is complete (GCC for C/C++), with syntax and static rules for the rest; a missing toolchain marks the check as skipped, never as passed. Fixes land as diffs, never as overwrites, and after a fix the whole repo is scanned for siblings.
 - **M5 impact analysis** — forward chain to endpoints and reverse callers, cross-repo propagation, which tests to run; ambiguous symbols are listed, never guessed; an unavailable endpoint surface is reported as unavailable, not as zero.
 - **M6 observability** — metrics, alerts, graph health, task queue, and self-checks of the whole tool pipeline.
 
