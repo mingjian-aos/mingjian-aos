@@ -25,15 +25,18 @@
 
 本地能力网关当前注册 94 个工具（M3 27 / M4 11 / M5 6 / M6 47 + 3 个入口）。写类工具走「提交 → 审核 → 提交或驳回」的闸门，不直接落盘。
 
-### 其中一块：ACD 引擎
+### 其中一块：ACD 引擎（两条产线）
 
-多源合流的函数级调用图：静态解析（含宏展开）∪ 运行时插桩 ∪ 反汇编 ∪ 函数指针注册表分析，四条源各自出证，再合流。
+**一个引擎，两次落地。** 方法不变：多源各自出证，再合流成函数级调用图；变的是某一语言里有哪些源可用。
 
-FFmpeg 9.1-dev 上端到端跑通：`114,175 边` · `38,697 callers` · `30,259 边由 ≥2 条独立源确认`。
+| 产线 | 工程 | 出证的源 | 规模 |
+|:--|:--|:--|:--|
+| C / C++ | FFmpeg 9.1-dev | 静态解析（含宏展开）· 运行时插桩 · 反汇编 · 函数指针注册表 | `114,175 边` · `38,697 callers` · `30,259 边由 ≥2 源确认` |
+| TypeScript | DeepSeek Harness（Cordis 插件体系） | `tsc` 静态 · 运行时插桩 · 注册表人工判词（`static-reg`） | `58,343 边` · `34,911 节点` · `2,278 边双证`（3.90%） |
 
-TS 版本（DeepSeek Harness，Cordis 插件体系）单独成仓：`58,343 边` / `34,911 节点`，附 Release 图包、抽检记录与已知盲区清单。
+TS 产线**没有汇编层**，第四源退化成 119 条人工判词——因为 JS/TS 的声明式注册没有调用语句，静态解析和运行时插桩都看不见它。这是两条产线的真实差异，不是同构复刻：C 侧三源分账 `58,150 / 58,343 = 99.67%` 落在静态侧，TS 侧双证率只有 3.90%，因为运行时覆盖远小于 C。
 
-方法、图、查看器、验证脚本和口径文档随图一起发，边 / 节点 / 来源计数可当场复算。
+两个仓各自成套发布：方法、图、查看器、验证脚本、口径文档随图一起走，边 / 节点 / 来源计数可当场复算，已知盲区（含 TS 侧匿名聚合桶占 27.6%、动态派发不可测）写在长处前面。
 
 ### 我们守的规矩
 
@@ -48,7 +51,7 @@ TS 版本（DeepSeek Harness，Cordis 插件体系）单独成仓：`58,343 边`
 
 Six internal modules: **M1 memory retrieval** (turns stored verbatim, retrieval only addresses which turn; hard injection budget of 3 items / 800 chars), **M2 redacted summarization** (two-layer redaction, ≤80-char summaries pre-cached at write time), **M3 code understanding** (index, call graphs, architecture and data flow), **M4 audit & repair** (compile + 51 static rules + transactional fixes), **M5 change impact** (semantic impact, test selection, cross-repo propagation), **M6 observability** (metrics, alerts, graph health, pipeline self-checks).
 
-**ACD** — the call-graph engine inside M3 — is the first module we published, not the whole of it: multi-source fusion of static parsing (with macro expansion), runtime instrumentation, disassembly and function-pointer registry analysis. Validated on FFmpeg 9.1-dev (`114,175` edges · `38,697` callers · `30,259` edges confirmed by ≥2 independent sources), and on DeepSeek Harness in TypeScript (`58,343` edges / `34,911` nodes).
+**ACD** — the call-graph engine inside M3 — is the first module we published, not the whole of it. **One engine, two productions**: the method is the same (each source vouches for its edges, then they are fused), what changes is which sources exist for a given language. On FFmpeg 9.1-dev (C/C++): static parsing with macro expansion, runtime instrumentation, disassembly, function-pointer registry — `114,175` edges / `38,697` callers / `30,259` edges confirmed by ≥2 sources. On DeepSeek Harness (TypeScript): `tsc` static analysis, runtime instrumentation, and a human-adjudicated registry graft — `58,343` edges / `34,911` nodes / `2,278` double-sourced edges (3.90%). The TS line has no disassembly layer, and its fourth source shrinks to 119 adjudicated edges, because declarative registration in JS/TS carries no call statement and is invisible to both static analysis and instrumentation.
 
 Rules we keep: a number without its denominator is not a result; known limits before strengths; false-positive filters and unresolved edges are published too; corrections are versioned, never silently overwritten.
 
