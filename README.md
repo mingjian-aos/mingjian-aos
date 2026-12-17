@@ -25,6 +25,8 @@
 
 **AOS 本体（网关、工具总线、记忆模块等核心）的代码不在这里。** 公开的是它的证据面——图、脚本、判据、口径；新的多岗位集群协作套件是独立发布的一块，不是 AOS 核心本体。这样分是为了让每个数字都能回落到一个具体的仓和一次具体的提交，而不是让这一页充当产品页。
 
+📄 **阶段性能力报告**：[M3–M6 代码维护能力阶段报告（对外版，2026-12-17）](docs/m3-m6-capability-report.md) —— 阶段性对外披露，仅覆盖 M3–M6 代码维护能力；M1–M2 记忆检索/脱敏摘要与 AOS 本体尚未纳入本次报告，也不代表相关工具已发布。
+
 ### 六个模块
 
 内部分 M1–M6。**M3 里的调用图引擎（ACD）是其中最先公开的一块**，不是全部。
@@ -111,6 +113,8 @@
 Rules we keep: a number without its denominator is not a result; known limits before strengths; false-positive filters and unresolved edges are published too; something we cannot compute is reported as such, never as a zero; corrections are versioned, never silently overwritten.
 
 **Four repositories, four jobs**: `mingjian-aos` carries this page (a GitHub profile README — no code); `acd-callgraph` and `dsh-callgraph` carry the two landings of the same engine (C/C++ and TypeScript), each with its graph, viewer slices, verification scripts, caliber documents and a release bundle; `mingjianaoscluster` carries the published multi-role agent cluster suite built on DeepSeek Harness (Windows). The AOS core itself is in none of them: what is public is the evidence surface and this separate cluster suite, not the product core.
+
+📄 **Staged capability report**: [M3–M6 code-maintenance capability report (external edition, 2026-12-17)](docs/m3-m6-capability-report.md) — a staged disclosure covering M3–M6 only; M1–M2 memory retrieval / redacted summarization and the AOS core are not included and not released.
 
 ### Contact
 
