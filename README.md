@@ -18,7 +18,7 @@
 
 | 仓 | 是什么 | 里面有什么 |
 |:--|:--|:--|
-| `mingjian-aos` | 这一页的承载仓 | 定位、六个模块、网关、开放边界；只有一份 README，没有代码 |
+| `mingjian-aos` | 这一页的承载仓 | 定位、六个模块、网关、开放边界；README + M3–M6 阶段报告文档，没有代码 |
 | `acd-callgraph` | M3 调用图引擎的 **C / C++** 落地 | 函数级图数据、查看器切片、验证脚本、口径文档、Release 图包 |
 | `dsh-callgraph` | 同一引擎的 **TypeScript** 落地 | 同上；另附自洽判据与抽检留痕 |
 | `mingjianaoscluster` | 多岗位 Agent 集群协作套件（基于 DeepSeek Harness，Windows） | 中枢调度 + 常驻多岗、共享任务看板与审计链、跨岗可靠投递、岗位笔记、提示词模板、幂等安装脚本与两层冒烟测试 |
@@ -112,7 +112,7 @@
 
 Rules we keep: a number without its denominator is not a result; known limits before strengths; false-positive filters and unresolved edges are published too; something we cannot compute is reported as such, never as a zero; corrections are versioned, never silently overwritten.
 
-**Four repositories, four jobs**: `mingjian-aos` carries this page (a GitHub profile README — no code); `acd-callgraph` and `dsh-callgraph` carry the two landings of the same engine (C/C++ and TypeScript), each with its graph, viewer slices, verification scripts, caliber documents and a release bundle; `mingjianaoscluster` carries the published multi-role agent cluster suite built on DeepSeek Harness (Windows). The AOS core itself is in none of them: what is public is the evidence surface and this separate cluster suite, not the product core.
+**Four repositories, four jobs**: `mingjian-aos` carries this page and the M3–M6 staged report docs (a GitHub profile README — no code); `acd-callgraph` and `dsh-callgraph` carry the two landings of the same engine (C/C++ and TypeScript), each with its graph, viewer slices, verification scripts, caliber documents and a release bundle; `mingjianaoscluster` carries the published multi-role agent cluster suite built on DeepSeek Harness (Windows). The AOS core itself is in none of them: what is public is the evidence surface and this separate cluster suite, not the product core.
 
 📄 **Staged capability report**: [M3–M6 code-maintenance capability report (external edition, 2026-12-17)](docs/m3-m6-capability-report.md) — a staged disclosure covering M3–M6 only; M1–M2 memory retrieval / redacted summarization and the AOS core are not included and not released.
 
